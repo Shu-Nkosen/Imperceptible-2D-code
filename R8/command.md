@@ -519,3 +519,37 @@ python R8/analyze_code/all_analyze_hard.py -- --keep-frames 0 --save-diff-maps t
 
 サマリー: `R8/analyze_code/out_hard/all_analyze_hard_summary.csv`  
 所要時間: `R8/analyze_code/out_hard/all_analyze_hard_timing.csv`
+
+---
+
+## 5. 主観評価 本実験（issue #35）
+
+予備実験の `R8/make_movie/visibility_experiment.py` は使わない。本実験は氏名を扱わず、起動のたびに `P01`, `P02`, … を自動採番する。IDは開始画面と終了画面に大きく出るので、実験者が紙の対応表へ書く。
+
+条件は画像4種（ex, rice, hocho, nagaoka_fireworks）× R/G/B × 強度 4/8/12/16 の48試行。練習1試行のあと本番。灰色1秒 → 正/反転の点滅3秒（約30Hz）→ 1〜5（時間制限なし）。本番24試行後に休憩が1回。視聴距離は約50cm。Esc または右上「中断」で中断。
+
+`--out-dir` は `gen_assets.py` のあるフォルダからの相対パス。
+
+```powershell
+python R8/make_movie/gen_assets.py --images rice,nagaoka_fireworks,hocho,ex --intensities 4,8,12,16 --channels R,G,B --clip-margin 16 --out-dir ../subjective_eval/assets
+```
+
+ディスプレイを60Hzにしてから全画面で実施する。180Hzのまま起動した場合は、各画像を3フレーム保持して点滅を約30Hzに合わせる。
+
+```powershell
+python R8/subjective_eval/experiment.py
+```
+
+動作確認用のウィンドウ表示:
+
+```powershell
+python R8/subjective_eval/experiment.py --window
+```
+
+集計（完了セッションだけ。MOS と 95%信頼区間）:
+
+```powershell
+python R8/subjective_eval/aggregate.py
+```
+
+出力: `R8/subjective_eval/results/mos_summary.csv`。刺激画像と結果は git に入れない。
