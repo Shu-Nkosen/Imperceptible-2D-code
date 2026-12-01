@@ -21,6 +21,8 @@ R8/analyze_code/out_mid_*/summary_slides/
 R8/make_movie/*_*_normal*.png
 R8/make_movie/*_*_inv*.png
 R8/make_movie/slate_*.png
+
+R8/make_movie/visibility_results/**/*.tmp
 R8/make_movie/manifests/
 # Pilot visibility results include observer names. Keep them local only.
 R8/make_movie/visibility_results/
