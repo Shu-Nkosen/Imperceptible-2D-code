@@ -23,6 +23,12 @@ R8/make_movie/*_*_inv*.png
 R8/make_movie/slate_*.png
 
 R8/make_movie/visibility_results/**/*.tmp
+R8/make_movie/manifests/
+# Pilot visibility results include observer names. Keep them local only.
+R8/make_movie/visibility_results/
+# issue #35 formal subjective evaluation (generated stimuli and ratings)
+R8/subjective_eval/assets/
+R8/subjective_eval/results/
 R8/analyze_code/out/**/*.png
 R8/analyze_code/out_hard/**/*.png
 R8/analyze_code/out_mid/**/*.png
