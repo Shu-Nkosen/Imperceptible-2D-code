@@ -50,7 +50,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(N_MAIN, 48)
         self.assertEqual(BREAK_AFTER, 24)
         self.assertEqual(ISI_SEC, 1.0)
-        self.assertEqual(STIM_SEC, 3.0)
+        self.assertEqual(STIM_SEC, 2.0)
         self.assertEqual(ISI_GRAY, (128, 128, 128))
 
     def test_scale_is_five_point_impairment(self) -> None:

@@ -97,7 +97,7 @@ PRACTICE_CHANNEL = "G"
 PRACTICE_INTENSITY = 8
 
 ISI_SEC = 1.0
-STIM_SEC = 3.0
+STIM_SEC = 2.0
 TARGET_HZ = 60.0
 VIEWING_DISTANCE_CM = 50
 
@@ -852,7 +852,7 @@ class ExperimentApp:
             *rating_lines(),
             "",
             f"最初に練習が 1 回あり、そのあと本番（{N_MAIN}試行）です。",
-            "各試行は灰色1秒 → 刺激3秒 → 画面が切り替わってから 1〜5。",
+            "各試行は灰色1秒 → 刺激2秒 → 画面が切り替わってから 1〜5。",
             f"本番 {BREAK_AFTER} 試行のあと、休憩が 1 回あります。",
             f"視聴距離は約{VIEWING_DISTANCE_CM}cmです。",
             "右上「中断」または Esc でいつでも中断できます。",
@@ -876,7 +876,7 @@ class ExperimentApp:
                 "練習は終わりです。ここからが本番です。",
                 f"本番は {N_MAIN} 試行です。{BREAK_AFTER} 試行のあと休憩に入ります。",
                 "",
-                "灰色1秒 → 刺激3秒 → 画面が切り替わってから 1〜5。",
+                "灰色1秒 → 刺激2秒 → 画面が切り替わってから 1〜5。",
             ],
             footer="Enter で本番開始",
         )
