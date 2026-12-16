@@ -553,3 +553,25 @@ python R8/subjective_eval/aggregate.py
 ```
 
 出力: `R8/subjective_eval/results/mos_summary.csv`。刺激画像と結果は git に入れない。
+
+特別研究10分発表の正本は [`R8/特別研究発表_10min.pptx`](特別研究発表_10min.pptx)（レイアウトは手直し版を維持）。定義と図の更新手順は [`docs/TOKUBETSU_10MIN.md`](docs/TOKUBETSU_10MIN.md)。
+
+```powershell
+python R8/subjective_eval/export_mos_pooled_fig.py
+python R8/subjective_eval/export_decode_pooled_fig.py
+python R8/subjective_eval/patch_tokubetsu_slide16.py
+```
+
+教授向け（主観の詳細説明・10分発表とは別 pptx）:
+
+```powershell
+python R8/subjective_eval/make_subjective_detail_pptx.py
+```
+
+出力: `R8/subjective_eval/主観評価_教授説明用.pptx`（図は `results/detail_figs/`）。
+
+既存の `主観評価_説明用.pptx` に Construction B12 の説明スライドだけ足す場合:
+
+```bash
+python R8/subjective_eval/append_construction_b12_explain_slide.py --force
+```
