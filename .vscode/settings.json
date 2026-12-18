@@ -1,4 +1,36 @@
 {
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk_uplatex",
+      "command": "latexmk",
+      "args": [
+        "-cd",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "専攻科予稿 (uplatex)",
+      "tools": ["latexmk_uplatex"]
+    }
+  ],
+  "latex-workshop.latex.rootFile.doNotPrompt": true,
+  "latex-workshop.latex.rootFile.useSubFile": false,
+  "latex-workshop.latex.outDir": "%DIR%/.build",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.clean.subfolder.enabled": true,
+  "latex-workshop.latex.recipe.default": "専攻科予稿 (uplatex)",
+  "latex-workshop.latex.rootFile": "tex/manuscript.tex",
+  "latex-workshop.latex.search.rootFiles.include": [
+    "tex/manuscript.tex",
+    "tex/template-TeX.tex"
+  ],
   "files.exclude": {
     "make_movie": true,
     "make_movie/**": true

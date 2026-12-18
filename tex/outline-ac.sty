@@ -1,0 +1,253 @@
+% outline-ac.sty
+% version 1.0 13.Oct.2004 by H. Satoh
+% version 2.0 18.Feb.2005 by H. Satoh
+% version 2.1 19.Feb.2005 by H. Satoh
+% version 2.2 19.Jan.2011 by H. Satoh
+% version 2.3 06.Oct.2017 by H. Satoh
+% version 2.4 08.Jan.2019 by H. Satoh
+% version 2.5 06.Jan.2020 by H. Satoh
+% version 3.0 28.Oct.2021 by H. Satoh
+% version 3.1 12.Nov.2021 by H. Satoh
+% version 3.2 21.Nov.2021 by D. Suzuki
+% version 4.0 23.Nov.2021 by D. Suzuki
+% version 4.1 24.Nov.2021 by H. Satoh
+
+\typeout{Style File: `outline-ac' <23 Nov. 21>.}
+
+%% 依存パッケージ
+\RequirePackage{geometry}
+\RequirePackage{titlesec}
+\RequirePackage{cite}
+
+%% \zw と \zh の定義（Lua と (u)p で同じ単位を使うため）
+\providecommand{\zw}{zw}
+\providecommand{\zh}{zh}
+
+%% レイアウトの指定
+\geometry{
+  a4paper,
+  columnsep=7.5mm,
+  top=20mm,
+  bottom=20mm,
+  left=20mm,
+  right=20mm,
+  footskip=6mm
+}
+
+%% MS Word に合わせて kanjiskip をちょっと大きくする
+\@ifundefined{kanjiskip}{
+  % LuaLaTeX
+  \newcommand{\setkanjiskip}{\ltjsetkanjiskip 0.05\zw plus .1\zw minus .01\zw}
+}{
+  % (u)pLaTeX
+  \newcommand{\setkanjiskip}{\kanjiskip 0.05\zw plus .1\zw minus .01\zw}
+}
+
+%% フォントサイズの設定
+\renewcommand{\tiny}{\@setfontsize\tiny{5bp}{7.5bp} \setkanjiskip}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{7bp}{10.5bp} \setkanjiskip}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{8bp}{12bp} \setkanjiskip}
+\renewcommand{\small}{\@setfontsize\small{9bp}{13.5bp} \setkanjiskip}
+\renewcommand{\normalsize}{\@setfontsize\normalsize{10bp}{15bp} \setkanjiskip}
+\renewcommand{\large}{\@setfontsize\large{10.5bp}{15.75bp} \setkanjiskip}
+\renewcommand{\Large}{\@setfontsize\Large{12bp}{18bp} \setkanjiskip}
+\renewcommand{\LARGE}{\@setfontsize\LARGE{14bp}{21bp} \setkanjiskip}
+\renewcommand{\huge}{\@setfontsize\huge{16bp}{24bp} \setkanjiskip}
+\renewcommand{\Huge}{\@setfontsize\Huge{18bp}{27bp} \setkanjiskip}
+
+% フォントの設定（変更ない場合はオプションで defaultfont を書く）
+\DeclareOption{defaultfont}{\newcommand{\@defaultfont}{}}
+\ProcessOptions\relax
+% 和字は原ノ味でウェイトを調整，英字は Times 系
+\@ifundefined{@defaultfont}{
+  \renewcommand{\Cjascale}{0.975} % 和字の大きさを修正
+  \@ifundefined{kchardef}{
+    \@ifundefined{kanjiskip}{
+      % LuaLaTeX
+      \RequirePackage[T1]{fontenc}
+      \RequirePackage{luatexja-fontspec }
+      \setmainjfont[
+        Ligatures      = TeX,
+        BoldFont       = HaranoAjiGothic-Bold.otf,
+        ItalicFont     = HaranoAjiMincho-Light.otf,
+        BoldItalicFont = HaranoAjiGothic-Bold.otf
+      ]{HaranoAjiMincho-Light.otf}
+      \setsansjfont[
+        Ligatures      = TeX,
+        BoldFont       = HaranoAjiGothic-Bold.otf,
+        ItalicFont     = HaranoAjiGothic-Medium.otf,
+        BoldItalicFont = HaranoAjiGothic-Bold.otf
+      ]{HaranoAjiGothic-Medium.otf}
+    }{
+      % pLaTeX
+      \RequirePackage[utf8]{inputenc}
+      \RequirePackage[T1]{fontenc}
+      \RequirePackage[deluxe]{otf}
+      \RequirePackage[noalphabet]{pxchfon}
+      \setmediumminchofont{HaranoAjiMincho-Light.otf}
+      \setboldminchofont{HaranoAjiGothic-Bold.otf}
+      \setmediumgothicfont{HaranoAjiGothic-Medium.otf}
+      \setboldgothicfont{HaranoAjiGothic-Bold.otf}
+      \DeclareFontShape{JY1}{hmc}{b}{n}{<->ssub*hmc/bx/n}{}
+      \DeclareFontShape{JT1}{hmc}{b}{n}{<->ssub*hmc/m/n}{}
+      \DeclareFontShape{JY1}{hgt}{b}{n}{<->ssub*hgt/bx/n}{}
+      \DeclareFontShape{JT1}{hgt}{b}{n}{<->ssub*hgt/m/n}{}
+    }
+  }{
+    % upLaTeX
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage[deluxe,uplatex]{otf}
+    \RequirePackage[noalphabet]{pxchfon}
+    \setmediumminchofont{HaranoAjiMincho-Light.otf}
+    \setboldminchofont{HaranoAjiGothic-Bold.otf}
+    \setmediumgothicfont{HaranoAjiGothic-Medium.otf}
+    \setboldgothicfont{HaranoAjiGothic-Bold.otf}
+    \DeclareFontShape{JY2}{hmc}{b}{n}{<->ssub*hmc/bx/n}{}
+    \DeclareFontShape{JT2}{hmc}{b}{n}{<->ssub*hmc/m/n}{}
+    \DeclareFontShape{JY2}{hgt}{b}{n}{<->ssub*hgt/bx/n}{}
+    \DeclareFontShape{JT2}{hgt}{b}{n}{<->ssub*hgt/m/n}{}
+  }
+  \RequirePackage[defaultsups]{newtxtext}
+  \RequirePackage{newtxmath}
+  \RequirePackage{helvet}
+}{}
+
+%% \advance\kanjiskip by 0.05\zw
+
+%% タイトル用
+\newcommand{\titleJA}[1]{\newcommand{\@titleJA}{#1}}
+\newcommand{\titleEN}[1]{\newcommand{\@titleEN}{#1}}
+\newcommand{\authorJA}[1]{\newcommand{\@authorJA}{#1}}
+\newcommand{\authorEN}[1]{\newcommand{\@authorEN}{#1}}
+\newcommand{\major}[1]{\newcommand{\@major}{#1}}
+\newcommand{\supervisor}[1]{\newcommand{\@supervisor}{#1}}
+\renewcommand{\abstract}[1]{\newcommand{\@abstract}{#1}}
+\newcommand{\keywords}[1]{\newcommand{\@keywords}{#1}}
+\newcommand{\program}[1]{\newcommand{\@program}{#1}}
+
+%% maketitle
+\renewcommand{\maketitle}{%
+  \begingroup
+    \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+    \twocolumn[\@maketitle]%
+  \endgroup
+  \let\maketitle\relax
+  \let\@maketitle\relax
+  \let\affiliation\relax
+  \let\@affiliation\relax
+  \let\etitle\relax
+  \let\@etitle\relax
+  \let\eauthor\relax
+  \let\@eauthor\relax
+  \let\eaffiliation\relax
+  \let\@eaffiliation\relax
+  \let\abstract\relax
+  \let\@abstract\relax%
+  \let\keyword\relax
+  \let\@keyword\relax%
+}
+\renewcommand{\@maketitle}{%
+  \newpage\null%
+  \vspace{-5bp} % 調整
+  \centering%
+  % 題目: 16 pt 相当
+  \@ifundefined{@titleJA}{}{%
+    \huge{\textbf{\@titleJA}\par}%
+  }
+  % 英語題目: 14 pt 相当
+  \@ifundefined{@titleEN}{}{%
+    \LARGE{\textbf{\@titleEN}\par}%
+    \vspace{15bp}%
+  }
+  % 著者: 12 pt 相当
+  \@ifundefined{@authorJA}{}{%
+    \Large{\textbf{\@authorJA\@ifundefined{@authorEN}{}{（\@authorEN）}}\par}%
+    \vspace{15bp}%
+  }
+  % 所属，指導教員: 10 pt 相当
+  \@ifundefined{@major}{}{%
+    \normalsize{\textbf{\@major\@ifundefined{@supervisor}{}{（\@supervisor）}}\par}%
+    \vspace{15bp}%
+  }
+  % Abstract: 9 pt 相当
+  \@ifundefined{@abstract}{}{%
+    \begin{minipage}[t]{150mm}%
+      \setlength{\parindent}{1em}%
+      \small\@abstract%
+    \end{minipage}%
+    \par%
+    \vspace{18bp}%
+  }
+  % Keywords: 9 pt 相当
+  \@ifundefined{@keywords}{}{%
+    \begin{minipage}[t]{150mm}%
+      \small{\textbf{Keywords:} \@keywords}%
+    \end{minipage}%
+    \par%
+    \vspace{18bp}%
+  }
+  \vspace{-5bp} % 調整
+}
+
+%% section, subsection, subsubsection
+% section は 中央揃え，10.5 pt 相当，上下に空行
+\titleformat{\section}[hang]{\centering\bfseries\large}{\thesection}{0.5\zw}{}[]
+\titlespacing{\section}{0bp}{15bp}{15bp}
+\renewcommand{\thesection}{\arabic{section}.}
+% subsection は 10 pt 相当，上に空行
+\titleformat{\subsection}[hang]{\bfseries\normalsize}{\thesubsection}{0.5\zw}{}[]
+\titlespacing{\subsection}{0bp}{15bp}{0bp}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+% subsubsection は 10 pt 相当，上に空行
+\titleformat{\subsubsection}[hang]{\bfseries\normalsize}{\thesubsubsection}{0.5\zw}{}[]
+\titlespacing{\subsubsection}{0bp}{15bp}{0bp}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+
+%% 図表のキャプション
+\renewcommand{\figurename}{Figure~}
+\renewcommand{\tablename}{Table~}
+
+%% 参考文献の項目名
+\renewcommand{\refname}{文\vspace{1\zw}献}
+
+%% ページ番号の書式
+\thispagestyle{plain}
+\renewcommand{\thepage}{\@program -- \arabic{page}}
+
+%% 文献引用
+\let\org@cite\cite
+\renewcommand{\cite}[1]{\mbox{}\textsuperscript{\org@cite{#1}}}
+\newcommand{\Cite}[1]{\mbox{}\org@cite{#1}}
+\renewcommand{\citeleft}{}
+\renewcommand{\citeright}{)}
+
+% 文献
+\renewenvironment{thebibliography}[1]{%
+  \global\let\presectionname\relax
+  \global\let\postsectionname\relax
+  \section*{\refname}%
+  \vspace*{-10bp} % 調整
+  \@mkboth{\refname}{\refname}%
+  \small % フォントサイズを変更
+  \list{\@biblabel{\@arabic\c@enumiv}}%
+  {%
+    \settowidth\labelwidth{\@biblabel{#1}}%
+    \leftmargin\labelwidth
+    \advance\leftmargin\labelsep
+    \@openbib@code
+    \usecounter{enumiv}%
+    \let\p@enumiv\@empty
+    \renewcommand\theenumiv{\@arabic\c@enumiv}%
+  }%
+  \sloppy
+  \clubpenalty4000
+  \@clubpenalty\clubpenalty
+  \widowpenalty4000%
+  \sfcode`\.\@m
+}{%
+  \def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}%
+  \endlist%
+}
+
+%% 文献リスト番号
+\renewcommand{\@biblabel}[1]{#1)}
