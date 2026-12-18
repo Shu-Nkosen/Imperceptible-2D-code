@@ -1,6 +1,5 @@
 % !TEX program = latexmk
 % 専攻科特別研究講演予稿（執筆用メインファイル）
-% テンプレートの詳細説明は template-TeX.tex を参照。
 
 \RequirePackage{plautopatch}
 \documentclass[uplatex,dvipdfmx]{jsarticle}
@@ -9,41 +8,226 @@
 \usepackage{amsmath}
 \usepackage{graphicx,xcolor}
 \usepackage{url}
+\graphicspath{{figures/}}
 
-% --- ここを編集 ---
-\titleJA{映像に埋め込む不可視2次元コードの復号と知覚評価}
-\titleEN{Decode and Subjective Perception of Imperceptible 2D Codes Embedded in Video}
-\authorJA{（氏名を記入）}
-\authorEN{（Name in English）}
-\major{（所属専攻名）}
-\supervisor{（指導教員名・職名）}
-\program{プログラムNo. }
+\titleJA{デジタルサイネージ画像への付加情報の埋め込みと復号}
+\titleEN{Embedding and Decoding of Additional Information in Digital Signage Images}
+\authorJA{近藤 嵩}
+\authorEN{Shu Kondo}
+\major{電子機械システム工学専攻}
+\supervisor{上村 健二 教授，高橋 章 准教授}
+\program{A07}
 \abstract{
-  （研究の概要を英語で約200 words以内に記述してください。）
+In this study, we propose a method to embed perceptually invisible additional data across an entire image such that the information can be decoded by smartphones or similar devices without obstructing the visibility of the image for applications in digital signage.
+Two display images based on a QR code are generated from a static image by selecting a single RGB channel for each pixel in the source and increasing or decreasing the value of that channel by a specified magnitude.
+The digital signage system then displays these images by alternately switching between the two coded images at high speed so that the pattern can be recognized and decoded using a smartphone while preserving the visual quality of the original static image.
+The QR code pattern is detected by capturing the display with the camera of a smartphone, which then calculates the differences between frames in the recorded video.
+We conducted experiments by varying parameters such as the embedding channels, the intensity of color modulation, display switching rates, and capturing conditions.
+We examined the effect of each parameter on detection accuracy and identified the conditions under which the QR code can be read.
+A subjective evaluation with 13 participants showed that the QR code could be read even under conditions with little visual impact.
 }
-\keywords{imperceptible 2D code, temporal embedding, QR decode, subjective evaluation}
+\keywords{digital signage, QR code, temporal modulation, smartphone camera, subjective evaluation}
 
 \begin{document}
 \maketitle
 
 \section{はじめに}
+バーコードおよび二次元コードは，製造や物流の効率化を目的として普及し，近年はテレビ放送やデジタルサイネージの画面上にQRコードを置き，関連するウェブページへ誘導する例も多い\cite{hiramoto}．
+外国人や障がいのある人への情報保障としても有用であるが，コードの面積を確保すると元画像のデザインを損なう．
+一方，ディスプレイとカメラを使う可視光通信では，人に知覚されにくい埋め込みが研究されているが，高い読取精度のために特殊な装置を要するものが多い\cite{kinoshita}．
+一般のディスプレイとスマートフォンは，人の時間分解能を超える表示と撮影ができる．
+臨界融合周波数はおおよそ50\,Hzであり，それより速い点滅は平均化して見える．
+色の高速な変化は，明るさの点滅より気づきにくい\cite{flicker}．
+本テーマでは，静止画全体にQRコードを時間変調で埋め込み，スマートフォン動画から復元すること，および読取と視覚的妨害のトレードオフを定量化することを目的とする．
 
-（緒言）
+\section{提案手法}
+\subsection{埋め込み}
+埋め込む情報は，広く使われているQRコードとする\cite{denso}．
+図\ref{fig:embed}のように，QRコードの黒セルと重なる画素について，RGBのいずれか1チャネルの値$C$を$\pm\Delta C$だけ動かした2枚の画像を作る．
+2枚の平均は元の色に戻るので，高速に交互表示すれば1枚の静止画に見えることが期待できる．
+チャネルはR，G，Bのほか，画素ごとに$\min(R,G,B)$または$\max(R,G,B)$を選ぶ5通りとした．
+変化量$\Delta C$は4/255，8/255，12/255である．
 
-\section{手法}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{qr_embed.png}
+  \caption{QR pattern overlaid on a source image.}
+  \label{fig:embed}
+\end{figure}
 
-（実験・解析の概要。図表は \texttt{figures/} に配置し \verb|\includegraphics| で参照）
+\subsection{復号}
+撮影動画はディスプレイと非同期である．
+各条件の表示開始から2秒後から4秒後までの連続120フレームについて，隣接フレームのRGB差分をとり，変化の絶対値が最大のチャネルの差分を画素ごとの系列$d(t)$とする．
+埋め込んだチャネルが未知でも，変化の大きいチャネルを選べば同じ検出器で5通りの埋め込みを扱える．
+$d(t)$から表\ref{tab:det}の6系統でスコアマップを作り，閾値や周波数などの候補を総当たりする．
+地図は濃淡のまま，または二値化してQRを読み，ZXingを優先し，失敗時はOpenCVを使う．
+隣接差分と標準偏差の二値化閾値は4，8，12（画素値255に対する割合），積算差分は窓長5フレームで閾値8，16，24，32を候補とした．
+ロックインと時間FFTは，表示レートと撮影フレームレートから折返しを考慮した目標周波数を選び，振幅を0から1に正規化したあと0.30，0.50，0.70および大津法，適応二値化を試す．
+ロックインの振幅は，位相$\phi$を変えながら次式の最大値とする．
+\begin{align}
+  I &= \sum_t d(t)\cos(2\pi f t+\phi), \nonumber \\
+  Q &= \sum_t d(t)\sin(2\pi f t+\phi), \nonumber \\
+  A &= \sqrt{I^{2}+Q^{2}}.
+\end{align}
+条件ごとの成否は，候補のいずれかでQR文字列が復元できたかで判定する．
+副指標として，動画内に映したQR画像との画素一致率も求める．
 
-\section{結果}
+\begin{table}[t]
+  \centering
+  \caption{Detectors on the difference sequence $d(t)$.}
+  \label{tab:det}
+  \small
+  \begin{tabular}{lp{34mm}}
+    \hline
+    Detector & Score \\
+    \hline
+    Adjacent & First and last 10 pairs \\
+    Accumulated & Sum of $|d|$ over 5 frames \\
+    Std.\ dev. & Spread of $d(t)$ over time \\
+    Variance & Square of that spread \\
+    Lock-in & Blink-rate amplitude \\
+    Fourier & Peak in a band over noise \\
+    \hline
+  \end{tabular}
+\end{table}
 
-（結果の記述）
+\section{実験}
+\subsection{読み取り}
+表示にはリフレッシュレート180\,Hz，フルHDの液晶ディスプレイを用いた．
+実効の切替レートは，垂直同期の間引きにより45，60，90，120，180\,Hzとした．
+画像は学生実験，花火，加工工場，風景の4枚である．
+QRコードは英数字約30文字の25$\times$25セルで，1セルが32$\times$32画素になるように重ねた．
+スマートフォンは三脚で固定し，フルHD，約60\,fps，露光時間1/60，1/125，1/250秒で撮影した．
+蛍光灯のありなしを含め，動画は30本，埋め込み条件は画像4$\times$チャネル5$\times$強度3の60通り，合計1{,}800条件である．
 
-\section{考察とまとめ}
+\subsection{主観評価}
+読取とは別に，13名にちらつきの妨害を評定してもらった．
+事前に説明し同意を得たうえで，光感受性の既往を確認し，いつでも中断できるようにした．
+ディスプレイは60\,Hzとし，正画像と反転画像をフレームごとに切り替えたため，点滅は約30\,Hz，提示は2秒である．
+尺度はITU-R BT.500の5段階妨害尺度で，5が「知覚できない」，1が「非常に妨害になる」である．
+視聴距離は約50\,cmとした．
+各試行は灰色画面を1秒見せたあと，刺激を2秒提示する．
+練習を1試行行い，本番24試行のあと休憩を1回入れた．
+条件は4画像$\times$R/G/B$\times$強度4，8，12，16である．
+読取実験の強度は12/255までなので，主観との対応は12/255までを用いる．
+強度16/255は，どこまで妨害が増えるかの確認である．
+以下の平均評定（MOS）は4画像をプールし，各点の評定数は52である．
 
-（考察・結論）
+\section{結果及び考察}
+\subsection{復号}
+1{,}800条件全体では，積算差分が196条件（10.9\%）で最も多く復号できた．
+次いでロックイン179条件（9.9\%），時間FFT 170条件（9.4\%），隣接差分131条件（7.3\%），標準偏差127条件（7.1\%）であり，分散は27条件（1.5\%）にとどまった．
+単一の隣接差分より，短い時間の積算や点滅周波数に合わせた検出の方が復号できる条件が多い．
+採用した地図の画素一致率の平均は，ロックイン0.80，時間FFT 0.79，積算差分0.77であった．
+文字列の復元に至らない条件でも，QRの濃淡の一部は残っている．
+
+露光時間で比べると，積算差分の成功数は1/125秒が80/600（13.3\%），1/250秒が64/600，1/60秒が52/600であり，中間の露光が最も読みやすかった．
+短すぎる露光は信号が暗く，長すぎる露光は点滅が1フレームに平均化されるためと考えられる．
+蛍光灯の有無は，露光1/125秒の積算差分で41条件と39条件であり，差は小さかった．
+
+成否は表示レートにも強く依存する．
+表示レート120\,Hzと180\,Hzでは，露光1/125秒に限っても積算差分の成功は180\,Hzの1条件だけであった．
+カメラが約60\,fpsであるため，速い切替では点滅が十分にサンプリングされないと考えられる．
+図\ref{fig:rate}は露光1/125秒に限った切替レートごとの成功数である（各レート120条件）．
+45\,Hzでは積算差分が38と最も多く，90\,Hzではロックインが27で積算差分の23を上回る．
+切替が速くなると，周波数を指定する検出の方が相対的に有利になる．
+以降の強度の比較は，45，60，90\,Hzかつ露光1/125秒（強度あたり120条件）に絞る．
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{by_rate.png}
+  \caption{Successful conditions versus blink rate at 1/125\,s exposure (120 conditions per rate).}
+  \label{fig:rate}
+\end{figure}
+図\ref{fig:intensity}のとおり，強度4/255ではほぼ復号できない．
+強度12/255では積算差分が59/120（49\%），ロックインが56/120，時間FFTが52/120，隣接差分が42/120であった．
+同じ強度12/255を全レート・全露光の600条件で見ると積算差分は149/600（24.8\%）まで下がる．
+実用上は，切替を90\,Hz以下にし，露光を1/125秒前後に揃える必要がある．
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{intensity_by_family.png}
+  \caption{Successful conditions at 45--90\,Hz and 1/125\,s exposure (120 conditions per intensity).}
+  \label{fig:intensity}
+\end{figure}
+
+\subsection{主観評価との対応}
+表\ref{tab:mos}に，画像をプールしたMOSと，読取実験のうち45--90\,Hz・露光1/125秒・強度12/255に揃えたときの復号数を示す．
+復号数は4画像$\times$3レート$\times$蛍光灯2の24条件について，隣接差分・積算・ロックイン・時間FFTのいずれかで成功した数である．
+強度4/255のMOSはRが4.81，Bが4.77，Gが4.27であり，妨害は小さい．
+しかしこの強度では図\ref{fig:intensity}のとおりほとんど復号できない．
+強度12/255ではGのMOSが1.92まで下がり，ちらつきが妨害になる一方，復号は19/24と最も多い．
+同じ強度でもBはMOS 3.60で15/24，Rは2.92で16/24であった．
+Gは最も読みやすいが最も気づかれやすい．
+Bは読取がやや落ちる代わりに，強度を上げても妨害を抑えやすい．
+視覚的妨害を抑えつつ読むには，変調を極端に小さくするのではなく，BまたはRで強度8/255から12/255の範囲を選ぶのが現時点の妥協点である．
+強度8/255のBのMOSは4.54であり，妨害尺度では「知覚できるが妨害にはならない」側に近い．
+
+\begin{table}[t]
+  \centering
+  \caption{MOS (four images pooled, $n{=}52$) and decodes at intensity 12/255 (45--90\,Hz, 1/125\,s, $n{=}24$).}
+  \label{tab:mos}
+  \small
+  \begin{tabular}{ccccc}
+    \hline
+    Ch. & MOS 4 & MOS 8 & MOS 12 & Decodes \\
+    \hline
+    R & 4.81 & 4.37 & 2.92 & 16/24 \\
+    G & 4.27 & 3.23 & 1.92 & 19/24 \\
+    B & 4.77 & 4.54 & 3.60 & 15/24 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{画像による差}
+積算差分が成功し隣接差分は失敗した条件は71，その逆は6であった．
+短い窓で差分を足すだけでも，単発の隣接差分が見落とす切替を拾えている．
+成功数は元画像でも分かれる．
+画像1枚あたりの母数は，30動画$\times$5チャネル$\times$3強度の450条件である．
+積算差分の成功は，学生実験が80，風景が66，加工工場が30，花火が20であった．
+チャネルごとの母数は，30動画$\times$3強度の90条件である．
+明るい実験室の画像ではB埋め込みでも19条件読めたが，風景のBは0であった．
+風景で読めたのは主にGの27条件とRの25条件である．
+花火では画素ごとにチャネルを選ぶ最小値と最大値の成功がいずれも0であり，単色に近い領域ではチャネル選択が効きにくい．
+したがって復号の良し悪しは手法だけでなく，元画像の色と埋め込みチャネルの組み合わせで決まる．
+主観で妨害の小さかったBが，画像によっては全く読めない点は，チャネルを一種類に固定して運用できない理由になる．
+学生実験のように各チャネルで読める画像を基準に強度と露光を決め，風景や花火ではRまたはGに寄せる，という使い分けが現実的である．
+
+\subsection{検出器の使い分け}
+露光1/125秒の120条件で切替レートを比べると，役割が分かれる．
+45\,Hzでは積算差分の38条件が最多で，時間FFTは36，ロックインは30，隣接差分は27であった．
+60\,Hzでは積算とロックインがいずれも18，隣接差分と時間FFTが14であり，手法の差は小さい．
+90\,Hzではロックインの27が積算差分の23を上回り，点滅の周期を仮定する検出が活きる．
+120\,Hzは4手法とも0，180\,Hzは積算差分の1条件だけである．
+遅い切替では積算差分を主にし，90\,Hz付近ではロックインを併用する，という使い分けがこのデータには合う．
+時間方向のばらつきでは，標準偏差が全1{,}800条件中127条件で隣接差分に近い．
+分散はその二乗であり，強い揺れだけを強調するが，今回の閾値では27条件にとどまった．
+ばらつきを見るなら標準偏差を代表させればよい．
+強度16/255の主観では，BのMOSが3.46までしか下がらず，Gは1.75，Rは2.56であった．
+Bは変調を強めても妨害の増え方が緩やかで，読取を優先して強度を上げるときの候補になる．
+ただし風景のBが読めなかったように，チャネルの選択は画像ごとに確認する必要がある．
+
+\section{まとめ}
+デジタルサイネージの静止画に，QRコードに基づく色の時間変調を埋め込み，スマートフォン動画のフレーム差分から6系統の検出を比較した．
+全条件では積算差分の復号が最も多く，45--90\,Hzかつ露光1/125秒，強度12/255では約半数の条件で復号できた．
+主観評価では，同じ強度でもGよりBの方が妨害が小さいことを確認した．
+一方で風景のようにBが全く読めない画像もあり，チャネルは画像に合わせて選ぶ必要がある．
+本手法が安定すれば，画面にコードを貼らずに多言語案内や補足情報へ誘導でき，鑑賞を妨げない情報提示に使える．
+残る課題は，120\,Hz以上の切替を60\,fpsのカメラで取りこぼさないこと，および$L^{*}a^{*}b^{*}$など色空間を変えて，読取を保ったまま妨害をさらに下げることである．
 
 \begin{thebibliography}{9}
-  % \bibitem{ref1} ...
+  \bibitem{hiramoto}
+    平本純也，``新改訂版 知っておきたいバーコード・二次元コードの知識''，
+    日刊工業新聞社（2006）．
+  \bibitem{kinoshita}
+    M. Kinoshita, Y. Kozawa, K. Kobayashi, S. Arai, and T. Yamazato,
+    ``Survey of Visible Light Communication Research in Japan'',
+    IEICE Trans.\ Fundamentals (2026).
+  \bibitem{flicker}
+    映像情報メディア学会編，``カラー画像工学''，オーム社（1997）．
+  \bibitem{denso}
+    株式会社デンソーウェーブ，``QRコードの基本情報''，
+    \url{https://www.qrcode.com/}，2026年6月25日閲覧．
 \end{thebibliography}
 
 \end{document}

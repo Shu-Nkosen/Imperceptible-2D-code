@@ -6,7 +6,7 @@
 
 | ファイル | 用途 |
 |---|---|
-| `manuscript.tex` | **執筆用メイン**（タイトル・本文はここを編集） |
+| `manuscript.tex` | **執筆用メイン**（最終発表予稿の草案。数値は `R8/analyze_code/out_mid_fast_0805`） |
 | `template-TeX.tex` | 配布テンプレート＋書き方サンプル（参照用） |
 | `outline-ac.sty` | 体裁スタイル（変更しない） |
 | `figures/` | 図（PNG/PDF など） |
