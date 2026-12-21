@@ -10,12 +10,12 @@
 \usepackage{url}
 \graphicspath{{figures/}}
 
-\titleJA{デジタルサイネージ画像への付加情報の埋め込みと復号}
+\titleJA{デジタルサイネージ画像への付加情報の埋め込みについて}
 \titleEN{Embedding and Decoding of Additional Information in Digital Signage Images}
 \authorJA{近藤 嵩}
 \authorEN{Shu Kondo}
 \major{電子機械システム工学専攻}
-\supervisor{上村 健二 教授，高橋 章 准教授}
+\supervisor{高橋　章 教授，上村　健二 准教授}
 \program{A07}
 \abstract{
 In this study, we propose a method to embed perceptually invisible additional data across an entire image such that the information can be decoded by smartphones or similar devices without obstructing the visibility of the image for applications in digital signage.
@@ -26,7 +26,7 @@ We conducted experiments by varying parameters such as the embedding channels, t
 We examined the effect of each parameter on detection accuracy and identified the conditions under which the QR code can be read.
 A subjective evaluation with 13 participants showed that the QR code could be read even under conditions with little visual impact.
 }
-\keywords{digital signage, QR code, temporal modulation, smartphone camera, subjective evaluation}
+\keywords{digital signage, 2D code, data hiding, }
 
 \begin{document}
 \maketitle
@@ -53,8 +53,50 @@ A subjective evaluation with 13 participants showed that the QR code could be re
 
 
 そこで本研究では，デジタルサイネージ等のディスプレイに表示する静止画像を対象として，人間の目では視認されにくい付加情報の埋め込みと，その情報をスマートフォンのカメラを用いて読み取るための手法を提案し，評価実験を行う．
-\section{提案手法}
-\subsection{埋め込み}
+
+\section{研究内容}
+\subsection{付加情報の埋め込み}
+人間の視覚における時間分解能には限界があり，臨界融合周波数$f_{r}$（約50$\,$Hz）以上の高速な点滅を平均化して知覚する特性がある\cite{flicker}．
+また，高速な色情報の変化は光の点滅に比べ知覚されにくいという特性もある\cite{flicker}．
+$f_{r}$を超えるリフレッシュレートで画像を交互に表示した場合，個々の画像間の微小な差異は時間的に平均化され，人間には一つの静止画像として視認される．
+この特性を利用することで，元の画像の品質を低下させずに情報を埋め込むことができる．
+
+埋め込みは，広く使われているQRコード\cite{denso}のパターンに基づいた埋め込み処理を行う．
+図\ref{fig:top}のようにQRコードを元画像に重ねたとき，QRコードの黒セルと重なる各画素の色情報$C$（RGBの1チャネル）に$\pm\Delta C$の変化を加えた2枚の画像を作成する．
+
+
+\begin{figure}[b!]
+  \centering
+  \includegraphics[width=4.8cm]{qr_embed.png}%
+  % \framebox(200,100){}
+  \caption{QRコードの埋め込み}
+  \label{fig:top}
+\end{figure}
+
+\subsection{付加情報の読み取り}
+これらの画像を切り替え表示するディスプレイに対し，非同期にスマートフォンで撮影した動画の各フレームから，画素単位でRGB全チャネルの差分値を算出する．
+このとき，最大の変化を示すチャネルの差分値に対し，他の2チャネルの差分平均値を減算することで平均的なノイズを除去し，埋め込んだ信号成分を算出する．
+画素単位での信号成分が一定以上であれば，QRコードパターンの黒セルと重なっている領域であると判定し，データを復元する．
+
+
+\section{実験・結果}
+単一のフレーム差分からQRコードを復元する実験を行った．
+フルHD解像度，フレームレートを60$\,$Hzまたは180$\,$Hz（以下，$f_{60}$，$f_{180}$）に設定したディスプレイに正対するようにスマートフォンを三脚で固定し，フルHD解像度，60fps，露光時間$\frac{1}{250}$秒でディスプレイとは非同期に撮影した動画から，QRコードパターンの検出を試みた．
+対象画像は，生成AI（Google Gemini）を用いて，「学生実験」，「花火」，「加工工場」，「風景」をテーマに生成した4枚を使用した．
+RGBの各チャネルが読み取り精度に与える影響を特定するため，色情報 $C$ については，RGBの各単一チャネル，および画素ごとにチャネルを選択する $\max(R,G,B)$，$\min(R,G,B)$ の計5パターンを用いた．
+
+色情報$C$を0～1の実数値と定め，その変化$\Delta C$を10/255以下の範囲で変化させて実験を行った結果，$f_{60}$の場合は$\Delta C$が4/255以上，$f_{180}$では8/255以上における複数のチャネルでQRコードデータを読み取ることができた．
+一方で，R，Gチャネルに比べBチャネルでの復元率が平均約5$\,\%$低下したほか，平均輝度の低い画像での復元率も平均約3$\,\%$低く，元画像の輝度やコントラストによって精度に大きな差が出た．
+主観評価では，5人の被験者に読み取り実験と同じ条件で映像を視聴してもらい，ちらつきの感じ方について聞き取り調査を行った．$f_{60}$の場合は$\Delta C$が6/255以上，$f_{180}$は8/255以上でちらつきを感じやすかった．また，元画像の色相によってちらつきの感じやすさに差があり，特にGチャネルでのちらつきが知覚されやすかった．これらのことから，埋め込みチャネルとフレームレート，元画像の色相の組み合わせによる視覚への影響を十分に考慮する必要がある．
+
+
+
+\section{まとめ}
+本研究では，デジタルサイネージ画像に色情報の時間的変調を用いた情報の埋め込みを行い，スマートフォンのカメラを用いたQRコードパターンの検出について，評価実験を行った．スマートフォンのカメラを用いて画像に埋め込んだQRコードのデータを復元できることを確認したが，精度の低下や画質劣化の問題が残っている．
+そのため，単一のフレーム差分からの読み取りだけでなく，複数フレームにわたる色情報の時間変化を統計処理する手法や，周波数解析（離散フーリエ変換）を用いた手法について検討を進めている．
+
+\section{研究手法}
+\subsection{付加情報の埋め込み}
 埋め込む情報は，広く使われているQRコードとする\cite{denso}．
 図\ref{fig:embed}のように，QRコードの黒セルと重なる画素について，RGBのいずれか1チャネルの値$C$を$\pm\Delta C$だけ動かした2枚の画像を作る．
 2枚の平均は元の色に戻るので，高速に交互表示すれば1枚の静止画に見えることが期待できる．
@@ -68,7 +110,7 @@ A subjective evaluation with 13 participants showed that the QR code could be re
   \label{fig:embed}
 \end{figure}
 
-\subsection{復号}
+\subsection{付加情報の読み取り}
 撮影動画はディスプレイと非同期である．
 各条件の表示開始から2秒後から4秒後までの連続120フレームについて，隣接フレームのRGB差分をとり，変化の絶対値が最大のチャネルの差分を画素ごとの系列$d(t)$とする．
 埋め込んだチャネルが未知でも，変化の大きいチャネルを選べば同じ検出器で5通りの埋め込みを扱える．

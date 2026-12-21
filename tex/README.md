@@ -20,6 +20,8 @@ TeX Live 2026（`C:\texlive\2026\bin\windows`）を想定しています。
 ```powershell
 cd tex
 .\build.ps1              # 1回ビルド
+### 無理な場合
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 .\build.ps1 -pvc         # 保存のたびに再ビルド
 ```
 
