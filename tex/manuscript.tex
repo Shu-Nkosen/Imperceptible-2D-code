@@ -109,65 +109,103 @@ $\Delta m$から，変化を加えていない他の2チャネルの平均を減
 評価尺度はITU-R BT.500の妨害尺度に基づき\cite{bt500}，5を「知覚できない」，4を「知覚できるが気にならない」，3を「やや気になる」，2を「気になる」，1を「非常に気になる」とした．
 
 \section{結果及び考察}
-撮影した動画から，埋め込んだQRコードを復号できる条件があった．
-基準とした隣接差分でも復号は可能であり，積算差分，同期検波，時間FFTでは，復号できる条件がさらに増えた．
-全条件では，積算差分が196条件，同期検波が179条件，時間FFTが170条件，隣接差分が131条件で復号できた．
-
 \subsection{撮影条件による考察}
-露光時間ごとに復号結果を比較した．
-積算差分の成功数は，1/125秒が80条件，1/250秒が64条件，1/60秒が52条件であり，1/125秒が最も多かった．
-1/60秒では表示の点滅が1フレーム内で重なりやすく，1/250秒では露光量が足りないためと考えられる．
+露光時間ごとの成功数を表\ref{tab:exp}に示す．
+1/125秒の成功数が最も多く，1/60秒では表示の点滅が1フレーム内で重なりやすく，1/250秒では露光量が足りないためと考えられる．
 蛍光灯の有無による差は，露光1/125秒の積算差分で41条件および39条件であり，小さかった．
 
-復号の成否は，表示の切替周波数にも依存する．
-図\ref{fig:rate}に，露光1/125秒における切替周波数ごとの成功数を示す．
+\begin{table}[t]
+  \centering
+  \caption{Decoded conditions by exposure time. Each exposure has 600 conditions.}
+  \label{tab:exp}
+  \small
+  \begin{tabular}{ccccc}
+    \hline
+    Exposure & Pair & Accum. & Sync & FFT \\
+    \hline
+    1/60\,s & 33 & 52 & 42 & 38 \\
+    1/125\,s & 54 & 80 & 75 & 70 \\
+    1/250\,s & 44 & 64 & 62 & 62 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+露光1/125秒における切替周波数ごとの成功数を表\ref{tab:rate}に示す．
 120\,Hzでは，いずれの処理でも復号の成功はなかった．
 撮影が60\,fpsであるため，点滅が1フレーム内で重なったためと考えられる．
-180\,Hzでも成功は少なく，積算差分の1条件のみであった．
-45\,Hzでは積算差分が38条件と最も多く，90\,Hzでは同期検波が27条件で積算差分の23条件を上回った．
+180\,Hzでも成功は少なかった．
 
-\begin{figure}[t]
+\begin{table}[t]
   \centering
-  \includegraphics[width=\columnwidth]{by_rate.png}
-  \caption{Successful conditions versus blink rate at 1/125\,s exposure (120 conditions per rate).}
-  \label{fig:rate}
-\end{figure}
+  \caption{Decoded conditions by blink rate at 1/125\,s exposure. Each rate has 120 conditions.}
+  \label{tab:rate}
+  \small
+  \begin{tabular}{ccccc}
+    \hline
+    Rate & Pair & Accum. & Sync & FFT \\
+    \hline
+    45\,Hz & 27 & 38 & 30 & 36 \\
+    60\,Hz & 14 & 18 & 18 & 14 \\
+    90\,Hz & 13 & 23 & 27 & 20 \\
+    120\,Hz & 0 & 0 & 0 & 0 \\
+    180\,Hz & 0 & 1 & 0 & 0 \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \subsection{埋め込み条件による考察}
-露光1/125秒，切替周波数45，60，90\,Hzに限定し，強度ごとの復号結果を比較した．
-図\ref{fig:intensity}に示すとおり，強度4/255および8/255では成功が少なく，強度12/255で読み取りやすくなった．
-強度12/255では，積算差分が59条件，同期検波が56条件，時間FFTが52条件，隣接差分が42条件で復号できた．
-一方，強度4/255でも，同期検波と時間FFTにより一部の条件は復号できた．
+露光1/125秒，切替周波数45，60，90\,Hzに限定した強度ごとの成功数を表\ref{tab:inten}に示す．
+強度4/255および8/255では成功が少なく，強度12/255で読み取りやすくなった．
+強度4/255でも，同期検波と時間FFTにより一部の条件は復号できた．
 読み取りやすさは埋め込みチャネルによっても変わるが，その差は画像によって異なる．
 
-\begin{figure}[t]
+\begin{table}[t]
   \centering
-  \includegraphics[width=\columnwidth]{intensity_by_family.png}
-  \caption{Successful conditions at 45--90\,Hz and 1/125\,s exposure (120 conditions per intensity).}
-  \label{fig:intensity}
-\end{figure}
+  \caption{Decoded conditions by modulation intensity at 45--90\,Hz and 1/125\,s. Each intensity has 120 conditions.}
+  \label{tab:inten}
+  \small
+  \begin{tabular}{ccccc}
+    \hline
+    Intensity & Pair & Accum. & Sync & FFT \\
+    \hline
+    4/255 & 0 & 0 & 3 & 1 \\
+    8/255 & 12 & 20 & 16 & 17 \\
+    12/255 & 42 & 59 & 56 & 52 \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \subsection{画像ごとの考察}
-強度12/255，露光1/125秒，切替周波数45，60，90\,Hzで，画像ごとの復号結果を比較した．
-4つの処理のいずれかで復号できた条件は，Constructionが23条件，Experimentが22条件，Natureが18条件，Fireworksが14条件であった．
+強度12/255，露光1/125秒，切替周波数45，60，90\,Hzにおける，画像とチャネルごとの成功数を表\ref{tab:image}に示す．
+各セルの母数は6条件であり，成功は4つの処理のいずれかによる．
 画素値が低いFireworksでは，読み取りにくい傾向があった．
-
 Natureでは，RおよびGに比べてBへの埋め込みが読み取りにくかった．
-各6条件のうち，Rは4条件，Gは6条件，Bは2条件で復号できた．
 NatureのQR領域では，Rの平均画素値が約187，Gが約161，Bが約111であり，Bの画素値が低いことが読み取りにくさに関係していると考えられる．
-画素値の高いチャネルを選ぶ$\max(R,G,B)$は5条件で復号できたが，画素値の低いチャネルを選ぶ$\min(R,G,B)$は1条件であった．
-Experimentでは，Bチャネルでも5条件が復号できた．
 したがって，復号のしやすさは画像の色と埋め込みチャネルの組み合わせに依存する．
+
+\begin{table}[t]
+  \centering
+  \caption{Decoded conditions by image and channel at intensity 12/255, 45--90\,Hz, and 1/125\,s. Each cell has 6 conditions.}
+  \label{tab:image}
+  \small
+  \begin{tabular}{lccccc}
+    \hline
+    Image & R & G & B & Min & Max \\
+    \hline
+    Experiment & 4 & 4 & 5 & 3 & 6 \\
+    Nature & 4 & 6 & 2 & 1 & 5 \\
+    Construction & 4 & 5 & 5 & 5 & 4 \\
+    Fireworks & 4 & 4 & 3 & 0 & 3 \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \subsection{主観評価}
 表\ref{tab:mos}に，4画像をプールしたMOSと，強度12/255，露光1/125秒，切替周波数45，60，90\,Hzにおける復号数を示す．
 復号数は，RGBの各チャネルについて，4画像，3周波数，蛍光灯の有無による24条件のうち，隣接差分，積算差分，同期検波，時間FFTのいずれかで成功した数である．
 強度が上がるにつれてMOSは低下し，輝度への寄与が大きいGでちらつきが大きかった．
-強度4/255のMOSは，Rが4.81，Bが4.77，Gが4.27であり，妨害は小さかった．
-しかしこの強度では，ほとんど復号できなかった．
-強度8/255では，RのMOSが4.37，BのMOSが4.54であり，「知覚できるが気にならない」以上を保った．
-強度12/255では，GのMOSが1.92まで低下して「気になる」となり，復号数は19条件と最も多かった．
-同じ強度でも，BのMOSは3.60で復号数は15条件，RのMOSは2.92で復号数は16条件であった．
+強度8/255では，RとBのMOSが「知覚できるが気にならない」以上を保ったが，復号できる条件は少なかった．
+強度12/255では読み取りやすくなる一方，GのMOSは「気になる」まで低下した．
 読み取りやすさと見えにくさは，両立しにくい関係にあった．
 
 \begin{table}[t]
